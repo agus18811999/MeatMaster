@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeatMaster - Premium Wagyu & Salmon</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'meat-dark': '#050101',      /* Hampir Hitam */
+                        'meat-red': '#8a1c1c',       /* Merah Darah Segar */
+                        'meat-blood': '#450a0a',     /* Merah Gelap Dried */
+                        'meat-gold': '#d4af37',      /* Emas Mewah */
+                        'meat-charcoal': '#121212',  /* Abu Gelap */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Cinzel', 'serif'],
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #050101; }
+        ::-webkit-scrollbar-thumb { background: #8a1c1c; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .glass-panel {
+            background: rgba(20, 5, 5, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .text-glow {
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-meat-dark text-gray-200 font-sans antialiased overflow-x-hidden" x-data="meatMasterApp()">
+
+    <div class="fixed inset-0 z-0 pointer-events-none">
+        <div class="absolute top-0 left-0 w-full h-[500px] bg-gradient-to-b from-meat-blood/20 to-transparent"></div>
+        <div class="absolute bottom-0 right-0 w-[800px] h-[800px] bg-meat-red/5 rounded-full blur-[150px]"></div>
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10"></div>
+    </div>
+
+    <nav class="fixed w-full z-50 transition-all duration-300 border-b border-white/5" 
+         :class="{'glass-panel py-3': isScrolled, 'bg-transparent py-6': !isScrolled}" 
+         @scroll.window="isScrolled = (window.pageYOffset > 50)">
+        <div class="container mx-auto px-6 flex justify-between items-center">
+            <a href="#" class="flex items-center gap-2 group">
+                <i class="fa-solid fa-drumstick-bite text-3xl text-meat-red group-hover:text-meat-gold transition duration-500"></i>
+                <div class="flex flex-col">
+                    <span class="text-xl font-serif font-bold text-white tracking-widest leading-none group-hover:text-meat-gold transition">MEAT<span class="text-meat-red">MASTER</span></span>
+                    <span class="text-[8px] uppercase tracking-[0.4em] text-gray-500">Premium Butcher</span>
+                </div>
+            </a>
+
+            <div class="hidden md:flex items-center gap-8 text-xs font-bold tracking-widest uppercase">
+                <a href="#home" class="hover:text-meat-red transition duration-300">Home</a>
+                <a href="#flash-sale" class="hover:text-meat-red transition duration-300 text-meat-gold animate-pulse">Flash Sale</a>
+                <a href="#products" class="hover:text-meat-red transition duration-300">Shop</a>
+                <a href="#why-us" class="hover:text-meat-red transition duration-300">Why Us</a>
+            </div>
+
+            <button @click="cartOpen = true" class="relative group p-2">
+                <i class="fa-solid fa-cart-shopping text-xl text-gray-300 group-hover:text-meat-gold transition-colors duration-300"></i>
+                <span x-show="cartTotalItems > 0" 
+                      x-transition:enter="transition ease-out duration-300"
+                      x-transition:enter-start="transform scale-0 opacity-0"
+                      x-transition:enter-end="transform scale-100 opacity-100"
+                      class="absolute -top-1 -right-1 bg-meat-red text-white text-[9px] font-bold h-5 w-5 flex items-center justify-center rounded-full border-2 border-meat-dark shadow-lg z-10" 
+                      x-text="cartTotalItems">
+                </span>
+            </button>
+        </div>
+    </nav>
+
+    <section id="home" class="relative h-screen flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1600891964092-4316c288032e?q=80&w=2070&auto=format&fit=crop" class="w-full h-full object-cover opacity-60">
+            <div class="absolute inset-0 bg-gradient-to-t from-meat-dark via-meat-dark/60 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-meat-dark via-transparent to-meat-dark/80"></div>
+        </div>
+
+        <div class="container mx-auto px-6 relative z-10 text-center md:text-left mt-20">
+            <div class="md:max-w-2xl">
+                <div class="inline-flex items-center gap-2 border border-meat-red/50 bg-meat-red/10 px-4 py-1 rounded-full mb-6 backdrop-blur-sm">
+                    <span class="w-2 h-2 rounded-full bg-meat-red animate-pulse"></span>
+                    <span class="text-[10px] font-bold tracking-widest uppercase text-meat-red">The Real Wagyu Experience</span>
+                </div>
+                <h1 class="text-5xl md:text-7xl font-serif font-black text-white mb-6 leading-tight">
+                    Taste The <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-meat-red via-red-500 to-meat-gold">Ultimate Luxury</span>
+                </h1>
+                <p class="text-gray-400 text-lg mb-8 leading-relaxed font-light">
+                    Daging Wagyu A5 Jepang asli, Salmon Norwegia segar, dan bumbu marinasi chef bintang lima. Siap dimasak, siap memanjakan lidah Anda.
+                </p>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <a href="#products" class="px-8 py-4 bg-meat-red text-white font-bold uppercase tracking-widest text-xs rounded hover:bg-red-700 transition duration-300 shadow-[0_0_20px_rgba(138,28,28,0.5)] text-center">
+                        Belanja Sekarang
+                    </a>
+                    <a href="#flash-sale" class="px-8 py-4 border border-white/20 text-white font-bold uppercase tracking-widest text-xs rounded hover:bg-white/5 transition duration-300 flex items-center justify-center gap-2 group">
+                        <i class="fa-solid fa-bolt text-meat-gold group-hover:animate-bounce"></i> Cek Flash Sale
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="why-us" class="py-24 relative bg-[#080303] overflow-hidden">
+        <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-meat-gold/5 rounded-full blur-[150px] pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-[400px] h-[400px] bg-meat-red/5 rounded-full blur-[120px] pointer-events-none"></div>
+        
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                
+                <div class="relative group">
+                    <div class="relative z-10 rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
+                        <img src="https://images.unsplash.com/photo-1615937657715-bc7b4b7962c1?q=80&w=1000&auto=format&fit=crop" alt="Premium Cut" class="w-full h-[500px] object-cover transition duration-700 group-hover:scale-105 grayscale-[20%] group-hover:grayscale-0">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent"></div>
+                    </div>
+
+                    <div class="absolute -bottom-10 -right-10 z-20 w-48 h-48 rounded-2xl overflow-hidden border-2 border-meat-gold shadow-[0_0_30px_rgba(0,0,0,0.8)] hidden md:block">
+                        <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?q=80&w=500&auto=format&fit=crop" alt="Marbling Detail" class="w-full h-full object-cover">
+                    </div>
+
+                    <div class="absolute top-8 -left-8 z-20 bg-meat-red text-white p-4 rounded-lg shadow-xl border border-white/10 backdrop-blur-md hidden md:block animate-bounce" style="animation-duration: 3s;">
+                        <div class="text-center">
+                            <span class="block text-3xl font-serif font-bold">A5</span>
+                            <span class="text-[10px] uppercase tracking-widest">Japanese Grade</span>
+                        </div>
+                    </div>
+
+                    <div class="absolute inset-0 border-2 border-meat-red/20 rounded-2xl transform translate-x-4 translate-y-4 -z-0"></div>
+                </div>
+
+                <div>
+                    <div class="mb-10">
+                        <h4 class="text-meat-gold tracking-[0.3em] uppercase text-xs mb-4 font-bold flex items-center gap-3">
+                            <span class="w-8 h-[1px] bg-meat-gold"></span> The MeatMaster Story
+                        </h4>
+                        <h2 class="text-4xl md:text-5xl font-serif font-bold text-white mb-6 leading-tight">
+                            Kualitas Restoran <br>
+                            <span class="italic text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-500">Di Meja Makan Anda</span>
+                        </h2>
+                        <p class="text-gray-400 leading-relaxed text-sm font-light border-l-2 border-meat-red pl-6">
+                            MeatMaster lahir dari obsesi terhadap kesempurnaan. Kami tidak sekadar menjual daging; kami mengurasi potongan terbaik dari peternakan pemenang penghargaan di Jepang, Australia, hingga perairan dingin Norwegia.
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        
+                        <div class="p-5 rounded-xl bg-white/5 border border-white/5 hover:bg-[#1a0b08] hover:border-meat-gold/30 transition-all duration-300 group/card">
+                            <div class="w-10 h-10 rounded-full bg-meat-charcoal border border-white/10 flex items-center justify-center text-meat-red mb-4 group-hover/card:bg-meat-red group-hover/card:text-white transition-colors">
+                                <i class="fa-solid fa-plane-arrival"></i>
+                            </div>
+                            <h3 class="text-white font-serif font-bold text-lg mb-1">Direct Import</h3>
+                            <p class="text-xs text-gray-500">Diimpor langsung tanpa perantara demi menjaga kesegaran maksimal.</p>
+                        </div>
+
+                        <div class="p-5 rounded-xl bg-white/5 border border-white/5 hover:bg-[#1a0b08] hover:border-meat-gold/30 transition-all duration-300 group/card">
+                            <div class="w-10 h-10 rounded-full bg-meat-charcoal border border-white/10 flex items-center justify-center text-meat-gold mb-4 group-hover/card:bg-meat-gold group-hover/card:text-black transition-colors">
+                                <i class="fa-solid fa-temperature-low"></i>
+                            </div>
+                            <h3 class="text-white font-serif font-bold text-lg mb-1">Blast Frozen</h3>
+                            <p class="text-xs text-gray-500">Teknologi pembekuan cepat -40°C mengunci nutrisi dan tekstur.</p>
+                        </div>
+
+                        <div class="p-5 rounded-xl bg-white/5 border border-white/5 hover:bg-[#1a0b08] hover:border-meat-gold/30 transition-all duration-300 group/card">
+                            <div class="w-10 h-10 rounded-full bg-meat-charcoal border border-white/10 flex items-center justify-center text-green-500 mb-4 group-hover/card:bg-green-600 group-hover/card:text-white transition-colors">
+                                <i class="fa-solid fa-check-double"></i>
+                            </div>
+                            <h3 class="text-white font-serif font-bold text-lg mb-1">100% Halal</h3>
+                            <p class="text-xs text-gray-500">Jaminan halal dari pemotongan hingga pengemasan (MUI Certified).</p>
+                        </div>
+
+                        <div class="p-5 rounded-xl bg-white/5 border border-white/5 hover:bg-[#1a0b08] hover:border-meat-gold/30 transition-all duration-300 group/card">
+                            <div class="w-10 h-10 rounded-full bg-meat-charcoal border border-white/10 flex items-center justify-center text-blue-400 mb-4 group-hover/card:bg-blue-500 group-hover/card:text-white transition-colors">
+                                <i class="fa-solid fa-medal"></i>
+                            </div>
+                            <h3 class="text-white font-serif font-bold text-lg mb-1">Chef Standard</h3>
+                            <p class="text-xs text-gray-500">Potongan presisi (steak cut) yang biasa digunakan hotel bintang 5.</p>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+     <section class="py-20 bg-meat-dark relative">
+        <div class="container mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+            <div class="p-6 border border-white/5 rounded-2xl hover:bg-white/5 transition duration-300">
+                <i class="fa-solid fa-snowflake text-4xl text-blue-400 mb-4"></i>
+                <h3 class="text-white font-serif font-bold mb-2">100% Frozen Fresh</h3>
+                <p class="text-xs text-gray-500">Dibekukan saat segar dengan teknologi IQF.</p>
+            </div>
+            <div class="p-6 border border-white/5 rounded-2xl hover:bg-white/5 transition duration-300">
+                <i class="fa-solid fa-box-open text-4xl text-meat-gold mb-4"></i>
+                <h3 class="text-white font-serif font-bold mb-2">Vacuum Packed</h3>
+                <p class="text-xs text-gray-500">Kemasan higienis, tahan bakteri.</p>
+            </div>
+            <div class="p-6 border border-white/5 rounded-2xl hover:bg-white/5 transition duration-300">
+                <i class="fa-solid fa-certificate text-4xl text-green-500 mb-4"></i>
+                <h3 class="text-white font-serif font-bold mb-2">100% Halal</h3>
+                <p class="text-xs text-gray-500">Sertifikasi halal resmi MUI.</p>
+            </div>
+            <div class="p-6 border border-white/5 rounded-2xl hover:bg-white/5 transition duration-300">
+                <i class="fa-solid fa-truck-fast text-4xl text-meat-red mb-4"></i>
+                <h3 class="text-white font-serif font-bold mb-2">Instant Delivery</h3>
+                <p class="text-xs text-gray-500">Kirim hari yang sama (Sameday/Instant).</p>
+            </div>
+        </div>
+    </section>
+   <section id="flash-sale" class="py-24 relative bg-[#020000] border-y border-white/5 overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20 pointer-events-none"></div>
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-meat-red/10 rounded-full blur-[120px] pointer-events-none animate-pulse"></div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-10 border-b border-white/5 pb-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="relative flex h-3 w-3">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-meat-red opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-3 w-3 bg-red-600"></span>
+                        </span>
+                        <h4 class="text-meat-red tracking-[0.5em] uppercase text-[10px] font-bold">Live Auction Style</h4>
+                    </div>
+                    <h2 class="text-4xl md:text-6xl font-serif font-bold text-white leading-none">
+                        Flash <span class="text-transparent bg-clip-text bg-gradient-to-r from-meat-gold via-yellow-400 to-meat-gold">Vault</span>
+                    </h2>
+                </div>
+
+                <div class="flex items-center gap-4" x-data="timer()" x-init="start()">
+                    <div class="flex gap-2">
+                        <template x-for="(val, label) in time" :key="label">
+                            <div class="bg-[#0a0202] border border-meat-red/40 rounded-lg px-4 py-3 min-w-[75px] text-center relative overflow-hidden group">
+                                <div class="absolute inset-0 bg-meat-red/10 translate-y-full group-hover:translate-y-0 transition-transform duration-500"></div>
+                                <div class="text-3xl font-serif font-bold text-white relative z-10" x-text="val"></div>
+                                <div class="text-[9px] text-meat-red uppercase tracking-widest relative z-10" x-text="label"></div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative group/slider">
+                <button @click="document.getElementById('flashContainer').scrollBy({left: -340, behavior: 'smooth'})" class="absolute left-0 top-1/2 -translate-y-1/2 -ml-6 z-30 w-14 h-14 rounded-full bg-[#0a0202] border border-meat-gold/30 text-meat-gold flex items-center justify-center shadow-[0_0_30px_rgba(0,0,0,0.8)] hover:bg-meat-gold hover:text-black transition-all duration-300 opacity-0 group-hover/slider:opacity-100 hover:scale-110">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <button @click="document.getElementById('flashContainer').scrollBy({left: 340, behavior: 'smooth'})" class="absolute right-0 top-1/2 -translate-y-1/2 -mr-6 z-30 w-14 h-14 rounded-full bg-[#0a0202] border border-meat-gold/30 text-meat-gold flex items-center justify-center shadow-[0_0_30px_rgba(0,0,0,0.8)] hover:bg-meat-gold hover:text-black transition-all duration-300 opacity-0 group-hover/slider:opacity-100 hover:scale-110">
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+
+                <div id="flashContainer" class="flex overflow-x-auto gap-8 pb-12 hide-scroll snap-x snap-mandatory px-2">
+                    <template x-for="item in flashSaleProducts" :key="item.id">
+                        
+                        <div class="w-[320px] h-[520px] bg-[#080202] rounded-[2rem] overflow-hidden border border-white/5 hover:border-meat-red/60 transition-all duration-500 hover:shadow-[0_0_50px_-10px_rgba(138,28,28,0.25)] flex flex-col snap-center shrink-0 relative group/card">
+                            
+                            <div class="absolute top-0 right-0 z-20">
+                                <div class="bg-gradient-to-bl from-meat-red to-black text-white text-[10px] font-bold px-6 py-3 rounded-bl-2xl border-l border-b border-white/10 shadow-lg">
+                                    <i class="fa-solid fa-bolt text-yellow-300 mr-1 animate-pulse"></i> 
+                                    <span x-text="item.discountInfo"></span>
+                                </div>
+                            </div>
+
+                            <div class="relative h-[300px] overflow-hidden">
+                                <img :src="item.image" :alt="item.name" class="w-full h-full object-cover transition duration-[1.5s] group-hover/card:scale-110 grayscale-[20%] group-hover/card:grayscale-0">
+                                
+                                <div class="absolute inset-0 bg-gradient-to-t from-[#080202] via-[#080202]/40 to-transparent"></div>
+                                <div class="absolute top-4 left-4">
+                                    <span class="bg-black/40 backdrop-blur border border-white/10 text-white text-[9px] font-bold px-3 py-1 rounded-full uppercase tracking-wider" x-text="item.category"></span>
+                                </div>
+                            </div>
+
+                            <div class="px-6 pb-6 relative -mt-8 flex flex-col flex-grow">
+                                <div class="mb-4 h-16">
+                                    <h3 class="text-2xl font-serif font-bold text-white leading-tight group-hover/card:text-meat-red transition-colors duration-300 line-clamp-2" x-text="item.name"></h3>
+                                </div>
+
+                                <div class="mb-6">
+                                    <div class="flex justify-between text-[9px] mb-2 uppercase tracking-widest font-bold">
+                                        <span class="text-gray-500">Inventory Level</span>
+                                        <span class="text-meat-gold"><span x-text="item.stock"></span> Units Left</span>
+                                    </div>
+                                    <div class="w-full h-1.5 bg-[#1a0505] rounded-full overflow-hidden border border-white/5">
+                                        <div class="h-full bg-gradient-to-r from-red-600 via-red-500 to-yellow-500 rounded-full shadow-[0_0_10px_rgba(255,0,0,0.8)] relative" :style="`width: ${item.soldPercent}%`">
+                                            <div class="absolute top-0 right-0 bottom-0 w-1 bg-white animate-ping"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="w-full h-px bg-white/5 mb-4"></div>
+
+                                <div class="mt-auto flex items-end justify-between">
+                                    <div>
+                                        <div class="text-xs text-gray-600 line-through mb-1" x-text="formatRupiah(item.originalPrice)"></div>
+                                        <div class="text-2xl font-serif font-bold text-white text-glow" x-text="formatRupiah(item.price)"></div>
+                                    </div>
+                                    
+                                    <button @click="addToCart(item)" class="group/btn relative w-12 h-12 rounded-xl bg-meat-gold text-black flex items-center justify-center overflow-hidden transition-all duration-300 hover:w-28 hover:bg-white">
+                                        <span class="absolute opacity-0 group-hover/btn:opacity-100 text-[10px] font-bold uppercase tracking-widest pl-2">Add</span>
+                                        <i class="fa-solid fa-cart-shopping absolute transition-all duration-300 group-hover/btn:-translate-x-6"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="py-20 border-y border-white/5 bg-[#050101] relative overflow-hidden">
+        <div class="absolute top-1/2 left-1/4 w-[500px] h-[500px] bg-meat-red/10 rounded-full blur-[150px] pointer-events-none"></div>
+
+        <div class="container mx-auto px-6 mb-12">
+            <div class="text-center">
+                <h4 class="text-meat-gold tracking-[0.4em] uppercase text-[10px] mb-4 font-bold flex items-center justify-center gap-3">
+                    <span class="w-8 h-[1px] bg-meat-gold"></span> Special Offers <span class="w-8 h-[1px] bg-meat-gold"></span>
+                </h4>
+                <h2 class="text-4xl md:text-5xl font-serif font-bold text-white">Promo <span class="text-transparent bg-clip-text bg-gradient-to-r from-meat-red to-red-500">Spesial</span></h2>
+            </div>
+        </div>
+        
+        <div class="relative group/slider container mx-auto">
+            <button @click="document.getElementById('promoContainer').scrollBy({left: -400, behavior: 'smooth'})" class="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-black/50 border border-white/10 text-white items-center justify-center backdrop-blur-md shadow-2xl hover:bg-meat-gold hover:text-black transition-all duration-300 opacity-0 group-hover/slider:opacity-100 -translate-x-4 group-hover/slider:translate-x-0">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <button @click="document.getElementById('promoContainer').scrollBy({left: 400, behavior: 'smooth'})" class="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-30 w-12 h-12 rounded-full bg-black/50 border border-white/10 text-white items-center justify-center backdrop-blur-md shadow-2xl hover:bg-meat-gold hover:text-black transition-all duration-300 opacity-0 group-hover/slider:opacity-100 translate-x-4 group-hover/slider:translate-x-0">
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+            <div id="promoContainer" class="flex overflow-x-auto gap-8 px-6 pb-12 hide-scroll snap-x snap-mandatory">
+                
+                <div class="relative min-w-[320px] md:min-w-[500px] h-80 rounded-3xl overflow-hidden shrink-0 snap-center group cursor-pointer border border-white/5 hover:border-meat-gold/50 shadow-2xl transition-all duration-500 hover:scale-[1.01]">
+                    <div class="absolute inset-0 bg-gradient-to-br from-[#2b0a0a] to-[#000000]"></div>
+                    <img src="https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=800&q=80" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-110 transition duration-1000 grayscale-[30%] group-hover:grayscale-0">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                    
+                    <div class="absolute top-4 right-6 text-white/5 font-serif font-bold text-8xl tracking-tighter select-none z-0 group-hover:text-meat-red/20 transition duration-500">
+                        10%
+                    </div>
+
+                    <div class="absolute inset-0 p-8 flex flex-col justify-between z-10">
+                        <span class="bg-meat-red text-white text-[9px] font-bold px-3 py-1 rounded-sm uppercase tracking-widest w-fit shadow-lg">Wagyu Series</span>
+                        
+                        <div>
+                            <h3 class="text-3xl font-serif font-bold text-white mb-2 leading-tight group-hover:text-meat-gold transition">Steakhouse at Home</h3>
+                            <p class="text-gray-300 text-sm mb-6 font-light max-w-xs">Nikmati kemewahan Wagyu A5 dengan diskon 10% untuk pembelian pertama.</p>
+                            
+                            <div x-data="{ copied: false, code: 'WAGYU10' }" 
+                                 @click="navigator.clipboard.writeText(code); copied = true; setTimeout(() => copied = false, 2000)"
+                                 class="flex items-center justify-between bg-white/5 backdrop-blur-md border border-white/10 rounded-lg p-1 pr-1.5 cursor-pointer hover:bg-white/10 transition group/code w-full max-w-[260px]">
+                                <div class="flex flex-col px-4 py-1">
+                                    <span class="text-[8px] text-gray-400 uppercase tracking-wider">Gunakan Kode</span>
+                                    <span class="text-white font-mono font-bold text-lg tracking-widest" x-text="code"></span>
+                                </div>
+                                <div class="w-10 h-10 bg-meat-gold rounded flex items-center justify-center text-black shadow-lg">
+                                    <i class="fa-regular" :class="copied ? 'fa-circle-check' : 'fa-copy'"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative min-w-[320px] md:min-w-[500px] h-80 rounded-3xl overflow-hidden shrink-0 snap-center group cursor-pointer border border-white/5 hover:border-orange-400/50 shadow-2xl transition-all duration-500 hover:scale-[1.01]">
+                    <div class="absolute inset-0 bg-gradient-to-br from-[#0f172a] to-[#000000]"></div>
+                    <img src="https://images.unsplash.com/photo-1499125562588-29fb8a56b5d5?auto=format&fit=crop&w=800&q=80" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-110 transition duration-1000 grayscale-[30%] group-hover:grayscale-0">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                    
+                    <div class="absolute top-4 right-6 text-white/5 font-serif font-bold text-8xl tracking-tighter select-none z-0 group-hover:text-orange-500/20 transition duration-500">
+                        15%
+                    </div>
+
+                    <div class="absolute inset-0 p-8 flex flex-col justify-between z-10">
+                        <span class="bg-orange-600 text-white text-[9px] font-bold px-3 py-1 rounded-sm uppercase tracking-widest w-fit shadow-lg">Salmon Norway</span>
+                        
+                        <div>
+                            <h3 class="text-3xl font-serif font-bold text-white mb-2 leading-tight group-hover:text-orange-300 transition">Healthy Luxury</h3>
+                            <p class="text-gray-300 text-sm mb-6 font-light max-w-xs">Diskon 15% khusus Salmon Sashimi Grade. Segar dari perairan Norwegia.</p>
+                            
+                            <div x-data="{ copied: false, code: 'SALMON15' }" 
+                                 @click="navigator.clipboard.writeText(code); copied = true; setTimeout(() => copied = false, 2000)"
+                                 class="flex items-center justify-between bg-white/5 backdrop-blur-md border border-white/10 rounded-lg p-1 pr-1.5 cursor-pointer hover:bg-white/10 transition group/code w-full max-w-[260px]">
+                                <div class="flex flex-col px-4 py-1">
+                                    <span class="text-[8px] text-gray-400 uppercase tracking-wider">Gunakan Kode</span>
+                                    <span class="text-orange-300 font-mono font-bold text-lg tracking-widest" x-text="code"></span>
+                                </div>
+                                <div class="w-10 h-10 bg-orange-600 rounded flex items-center justify-center text-white shadow-lg">
+                                    <i class="fa-regular" :class="copied ? 'fa-circle-check' : 'fa-copy'"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative min-w-[320px] md:min-w-[500px] h-80 rounded-3xl overflow-hidden shrink-0 snap-center group cursor-pointer border border-white/5 hover:border-red-600/50 shadow-2xl transition-all duration-500 hover:scale-[1.01]">
+                    <div class="absolute inset-0 bg-gradient-to-br from-[#330505] to-[#000000]"></div>
+                    <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80" class="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:scale-110 transition duration-1000 grayscale-[30%] group-hover:grayscale-0">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                    
+                    <div class="absolute top-4 right-6 text-white/5 font-serif font-bold text-8xl tracking-tighter select-none z-0 group-hover:text-red-600/20 transition duration-500">
+                        5%
+                    </div>
+
+                    <div class="absolute inset-0 p-8 flex flex-col justify-between z-10">
+                        <span class="bg-gradient-to-r from-meat-gold to-yellow-600 text-black text-[9px] font-bold px-3 py-1 rounded-sm uppercase tracking-widest w-fit shadow-lg">Member Only</span>
+                        
+                        <div>
+                            <h3 class="text-3xl font-serif font-bold text-white mb-2 leading-tight group-hover:text-red-400 transition">Meat Lover Club</h3>
+                            <p class="text-gray-300 text-sm mb-6 font-light max-w-xs">Tambahan diskon 5% untuk semua item tanpa minimum pembelian.</p>
+                            
+                            <div x-data="{ copied: false, code: 'MEATLOVER' }" 
+                                 @click="navigator.clipboard.writeText(code); copied = true; setTimeout(() => copied = false, 2000)"
+                                 class="flex items-center justify-between bg-white/5 backdrop-blur-md border border-white/10 rounded-lg p-1 pr-1.5 cursor-pointer hover:bg-white/10 transition group/code w-full max-w-[260px]">
+                                <div class="flex flex-col px-4 py-1">
+                                    <span class="text-[8px] text-gray-400 uppercase tracking-wider">Gunakan Kode</span>
+                                    <span class="text-red-300 font-mono font-bold text-lg tracking-widest" x-text="code"></span>
+                                </div>
+                                <div class="w-10 h-10 bg-red-700 rounded flex items-center justify-center text-white shadow-lg">
+                                    <i class="fa-regular" :class="copied ? 'fa-circle-check' : 'fa-copy'"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative min-w-[320px] md:min-w-[500px] h-80 rounded-3xl overflow-hidden shrink-0 snap-center group cursor-pointer border border-white/5 hover:border-yellow-500/50 shadow-2xl transition-all duration-500 hover:scale-[1.01]">
+                    <div class="absolute inset-0 bg-gradient-to-br from-[#1a1500] to-[#000000]"></div>
+                    <img src="https://images.unsplash.com/photo-1529193591184-b1d580690dd0?auto=format&fit=crop&w=800&q=80" class="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:scale-110 transition duration-1000 grayscale-[30%] group-hover:grayscale-0">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                    
+                    <div class="absolute top-4 right-6 text-white/5 font-serif font-bold text-8xl tracking-tighter select-none z-0 group-hover:text-yellow-500/20 transition duration-500">
+                        FREE
+                    </div>
+
+                    <div class="absolute inset-0 p-8 flex flex-col justify-between z-10">
+                        <span class="bg-gray-700 text-white text-[9px] font-bold px-3 py-1 rounded-sm uppercase tracking-widest w-fit shadow-lg">Weekend</span>
+                        
+                        <div>
+                            <h3 class="text-3xl font-serif font-bold text-white mb-2 leading-tight group-hover:text-yellow-400 transition">Grill Master</h3>
+                            <p class="text-gray-300 text-sm mb-6 font-light max-w-xs">Gratis 1 botol Premium BBQ Sauce untuk pembelian Grill Set Family.</p>
+                            
+                            <div x-data="{ copied: false, code: 'FREESAUCE' }" 
+                                 @click="navigator.clipboard.writeText(code); copied = true; setTimeout(() => copied = false, 2000)"
+                                 class="flex items-center justify-between bg-white/5 backdrop-blur-md border border-white/10 rounded-lg p-1 pr-1.5 cursor-pointer hover:bg-white/10 transition group/code w-full max-w-[260px]">
+                                <div class="flex flex-col px-4 py-1">
+                                    <span class="text-[8px] text-gray-400 uppercase tracking-wider">Gunakan Kode</span>
+                                    <span class="text-yellow-300 font-mono font-bold text-lg tracking-widest" x-text="code"></span>
+                                </div>
+                                <div class="w-10 h-10 bg-yellow-600 rounded flex items-center justify-center text-white shadow-lg">
+                                    <i class="fa-regular" :class="copied ? 'fa-circle-check' : 'fa-copy'"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+    <section id="products" class="py-24 relative bg-[#050101]">
+        <div class="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/dark-matter.png')] opacity-20 pointer-events-none"></div>
+        <div class="absolute top-1/4 right-0 w-[500px] h-[500px] bg-meat-gold/5 rounded-full blur-[150px] pointer-events-none"></div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="text-center mb-16">
+                <h4 class="text-meat-red tracking-[0.4em] uppercase text-[10px] mb-3 font-bold flex items-center justify-center gap-3">
+                    <span class="w-8 h-[2px] bg-meat-red"></span> Premium Cuts <span class="w-8 h-[2px] bg-meat-red"></span>
+                </h4>
+                <h2 class="text-4xl md:text-6xl font-serif font-bold text-white mb-6">Butcher's <span class="text-transparent bg-clip-text bg-gradient-to-r from-meat-gold to-yellow-200">Selection</span></h2>
+                <div class="w-24 h-1 bg-gradient-to-r from-transparent via-meat-gold to-transparent mx-auto opacity-50"></div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3 mb-16">
+                <template x-for="cat in categories" :key="cat">
+                    <button @click="activeCategory = cat" 
+                            :class="activeCategory === cat ? 'bg-meat-gold text-black shadow-[0_0_20px_rgba(212,175,55,0.4)]' : 'bg-white/5 text-gray-400 border border-white/10 hover:border-meat-gold hover:text-white'"
+                            class="px-8 py-3 rounded-full transition-all duration-300 font-bold tracking-widest uppercase text-[10px]"
+                            x-text="cat">
+                    </button>
+                </template>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <template x-for="product in filteredProducts" :key="product.id">
+                    <div class="group relative bg-[#0a0404] rounded-2xl overflow-hidden border border-white/5 hover:border-meat-red/50 transition-all duration-500 flex flex-col hover:-translate-y-2 hover:shadow-[0_10px_30px_-10px_rgba(138,28,28,0.3)]">
+                        
+                        <div class="relative h-64 overflow-hidden bg-[#120808]">
+                            <img :src="product.image" :alt="product.name" class="w-full h-full object-cover transition duration-1000 group-hover:scale-110 opacity-90 group-hover:opacity-100">
+                            
+                            <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0a0404] to-transparent"></div>
+
+                            <div class="absolute top-3 left-3">
+                                <span class="bg-black/60 backdrop-blur border border-white/10 text-white text-[9px] font-bold px-3 py-1 rounded-full uppercase tracking-wider" x-text="product.category"></span>
+                            </div>
+                            
+                            <div class="absolute top-3 right-3 bg-meat-gold text-black text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1 shadow-lg">
+                                <i class="fa-solid fa-star text-[9px]"></i> 5.0
+                            </div>
+                        </div>
+
+                        <div class="px-6 pb-6 -mt-4 relative z-10 flex flex-col flex-grow">
+                            <h3 class="text-lg font-serif text-white font-bold mb-2 leading-snug group-hover:text-meat-gold transition-colors duration-300" x-text="product.name"></h3>
+                            
+                            <p class="text-gray-500 text-xs leading-relaxed line-clamp-2 mb-4" x-text="product.description"></p>
+
+                            <div class="w-full h-[1px] bg-white/5 mb-4 group-hover:bg-meat-red/30 transition-colors"></div>
+
+                            <div class="mt-auto flex items-center justify-between">
+                                <div class="flex flex-col">
+                                    <span class="text-[9px] text-gray-500 uppercase tracking-wider mb-0.5">Price</span>
+                                    <span class="text-xl font-serif font-bold text-white group-hover:text-meat-gold transition-colors" x-text="formatRupiah(product.price)"></span>
+                                </div>
+                                <button @click="addToCart(product)" class="relative overflow-hidden w-10 h-10 rounded-lg bg-white/5 border border-white/10 text-white group-hover:w-28 group-hover:bg-meat-red group-hover:border-meat-red transition-all duration-500 ease-out flex items-center justify-center group/btn shadow-lg">
+                                    
+                                    <span class="absolute opacity-0 group-hover:opacity-100 text-[10px] font-bold uppercase tracking-widest transition-all duration-300 delay-100 group-hover:translate-x-3">
+                                        Add
+                                    </span>
+                                    
+                                    <i class="fa-solid fa-cart-plus absolute transition-transform duration-300 group-hover:-translate-x-5"></i>
+                                    
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+
+            <div class="text-center mt-16">
+                <a href="#" class="inline-flex items-center gap-3 text-gray-400 hover:text-white transition-colors text-xs font-bold uppercase tracking-[0.2em] group">
+                    View Full Catalog
+                    <span class="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center group-hover:border-meat-gold group-hover:text-meat-gold transition-all">
+                        <i class="fa-solid fa-arrow-down group-hover:translate-y-0.5 transition-transform"></i>
+                    </span>
+                </a>
+            </div>
+        </div>
+    </section>
+  <section class="py-16 bg-[#030101] border-y border-white/5 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10 pointer-events-none"></div>
+        
+        <div class="absolute inset-y-0 left-0 w-40 bg-gradient-to-r from-[#030101] via-[#030101]/90 to-transparent z-20 pointer-events-none"></div>
+        <div class="absolute inset-y-0 right-0 w-40 bg-gradient-to-l from-[#030101] via-[#030101]/90 to-transparent z-20 pointer-events-none"></div>
+
+        <div class="container mx-auto px-6 relative z-10">
+           <div class="text-center mb-12">
+                <h4 class="text-meat-gold tracking-[0.3em] uppercase text-xs mb-3 font-bold">
+                    Trusted Ecosystem
+                </h4>
+                
+                <h2 class="text-3xl md:text-4xl font-serif font-bold text-white flex flex-col md:block gap-2">
+                    Official <span class="text-transparent bg-clip-text bg-gradient-to-r from-meat-gold to-yellow-200">Partners</span> & Certifications
+                </h2>
+                
+                <div class="w-16 h-1 bg-meat-gold mx-auto mt-6 rounded-full opacity-60"></div>
+            </div>
+
+            <div class="flex overflow-hidden relative w-full group/marquee">
+                <div class="flex gap-6 animate-marquee group-hover/marquee:[animation-play-state:paused]">
+                    
+                    <div class="group/card relative w-48 h-24 bg-white/5 border border-white/5 rounded-xl flex items-center justify-center backdrop-blur-sm hover:bg-[#1a0b08] hover:border-meat-gold/50 transition-all duration-500 cursor-pointer">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" class="h-8 w-auto grayscale opacity-40 group-hover/card:grayscale-0 group-hover/card:opacity-100 transition duration-500">
+                        <div class="absolute top-2 right-2 opacity-0 group-hover/card:opacity-100 transition duration-300 transform translate-y-2 group-hover/card:translate-y-0">
+                            <i class="fa-solid fa-circle-check text-meat-gold text-xs"></i>
+                        </div>
+                    </div>
+
+                    <div class="group/card relative w-48 h-24 bg-white/5 border border-white/5 rounded-xl flex items-center justify-center backdrop-blur-sm hover:bg-[#1a0b08] hover:border-meat-gold/50 transition-all duration-500 cursor-pointer">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Gofood_logo.svg/2560px-Gofood_logo.svg.png" class="h-8 w-auto grayscale opacity-40 group-hover/card:grayscale-0 group-hover/card:opacity-100 transition duration-500">
+                        <div class="absolute top-2 right-2 opacity-0 group-hover/card:opacity-100 transition duration-300 transform translate-y-2 group-hover/card:translate-y-0">
+                            <i class="fa-solid fa-circle-check text-meat-gold text-xs"></i>
+                        </div>
+                    </div>
+
+                    <div class="group/card relative w-48 h-24 bg-white/5 border border-white/5 rounded-xl flex items-center justify-center backdrop-blur-sm hover:bg-[#1a0b08] hover:border-meat-gold/50 transition-all duration-500 cursor-pointer">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/GrabFood_logo.svg/2560px-GrabFood_logo.svg.png" class="h-8 w-auto grayscale opacity-40 group-hover/card:grayscale-0 group-hover/card:opacity-100 transition duration-500">
+                        <div class="absolute top-2 right-2 opacity-0 group-hover/card:opacity-100 transition duration-300 transform translate-y-2 group-hover/card:translate-y-0">
+                            <i class="fa-solid fa-circle-check text-meat-gold text-xs"></i>
+                        </div>
+                    </div>
+
+                    <div class="group/card relative w-48 h-24 bg-white/5 border border-white/5 rounded-xl flex items-center justify-center backdrop-blur-sm hover:bg-[#1a0b08] hover:border-meat-gold/50 transition-all duration-500 cursor-pointer">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Halal_Indonesia.svg/1200px-Halal_Indonesia.svg.png" class="h-12 w-auto grayscale opacity-40 group-hover/card:grayscale-0 group-hover/card:opacity-100 transition duration-500">
+                        <div class="absolute top-2 right-2 opacity-0 group-hover/card:opacity-100 transition duration-300 transform translate-y-2 group-hover/card:translate-y-0">
+                            <i class="fa-solid fa-circle-check text-green-500 text-xs"></i>
+                        </div>
+                    </div>
+
+                    <div class="group/card relative w-48 h-24 bg-white/5 border border-white/5 rounded-xl flex items-center justify-center backdrop-blur-sm hover:bg-[#1a0b08] hover:border-meat-gold/50 transition-all duration-500 cursor-pointer">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Bank_Central_Asia.svg/2560px-Bank_Central_Asia.svg.png" class="h-6 w-auto grayscale opacity-40 group-hover/card:grayscale-0 group-hover/card:opacity-100 transition duration-500">
+                        <div class="absolute top-2 right-2 opacity-0 group-hover/card:opacity-100 transition duration-300 transform translate-y-2 group-hover/card:translate-y-0">
+                            <i class="fa-solid fa-circle-check text-blue-500 text-xs"></i>
+                        </div>
+                    </div>
+
+                    <div class="group/card relative w-48 h-24 bg-white/5 border border-white/5 rounded-xl flex items-center justify-center backdrop-blur-sm hover:bg-[#1a0b08] hover:border-meat-gold/50 transition-all duration-500 cursor-pointer">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/HACCP_Certification_Mark.svg/1200px-HACCP_Certification_Mark.svg.png" class="h-12 w-auto grayscale opacity-40 group-hover/card:grayscale-0 group-hover/card:opacity-100 transition duration-500">
+                        <div class="absolute top-2 right-2 opacity-0 group-hover/card:opacity-100 transition duration-300 transform translate-y-2 group-hover/card:translate-y-0">
+                            <i class="fa-solid fa-circle-check text-meat-gold text-xs"></i>
+                        </div>
+                    </div>
+
+                     <div class="group/card relative w-48 h-24 bg-white/5 border border-white/5 rounded-xl flex items-center justify-center backdrop-blur-sm hover:bg-[#1a0b08] hover:border-meat-gold/50 transition-all duration-500 cursor-pointer">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/2560px-Visa_Inc._logo.svg.png" class="h-6 w-auto grayscale opacity-40 group-hover/card:grayscale-0 group-hover/card:opacity-100 transition duration-500">
+                        <div class="absolute top-2 right-2 opacity-0 group-hover/card:opacity-100 transition duration-300 transform translate-y-2 group-hover/card:translate-y-0">
+                            <i class="fa-solid fa-circle-check text-blue-400 text-xs"></i>
+                        </div>
+                    </div>
+
+                    <div class="group/card relative w-48 h-24 bg-white/5 border border-white/5 rounded-xl flex items-center justify-center backdrop-blur-sm hover:bg-[#1a0b08] hover:border-meat-gold/50 transition-all duration-500 cursor-pointer">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" class="h-8 w-auto grayscale opacity-40 group-hover/card:grayscale-0 group-hover/card:opacity-100 transition duration-500">
+                    </div>
+                    <div class="group/card relative w-48 h-24 bg-white/5 border border-white/5 rounded-xl flex items-center justify-center backdrop-blur-sm hover:bg-[#1a0b08] hover:border-meat-gold/50 transition-all duration-500 cursor-pointer">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Gofood_logo.svg/2560px-Gofood_logo.svg.png" class="h-8 w-auto grayscale opacity-40 group-hover/card:grayscale-0 group-hover/card:opacity-100 transition duration-500">
+                    </div>
+                    <div class="group/card relative w-48 h-24 bg-white/5 border border-white/5 rounded-xl flex items-center justify-center backdrop-blur-sm hover:bg-[#1a0b08] hover:border-meat-gold/50 transition-all duration-500 cursor-pointer">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/GrabFood_logo.svg/2560px-GrabFood_logo.svg.png" class="h-8 w-auto grayscale opacity-40 group-hover/card:grayscale-0 group-hover/card:opacity-100 transition duration-500">
+                    </div>
+                    <div class="group/card relative w-48 h-24 bg-white/5 border border-white/5 rounded-xl flex items-center justify-center backdrop-blur-sm hover:bg-[#1a0b08] hover:border-meat-gold/50 transition-all duration-500 cursor-pointer">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Halal_Indonesia.svg/1200px-Halal_Indonesia.svg.png" class="h-12 w-auto grayscale opacity-40 group-hover/card:grayscale-0 group-hover/card:opacity-100 transition duration-500">
+                    </div>
+                    <div class="group/card relative w-48 h-24 bg-white/5 border border-white/5 rounded-xl flex items-center justify-center backdrop-blur-sm hover:bg-[#1a0b08] hover:border-meat-gold/50 transition-all duration-500 cursor-pointer">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Bank_Central_Asia.svg/2560px-Bank_Central_Asia.svg.png" class="h-6 w-auto grayscale opacity-40 group-hover/card:grayscale-0 group-hover/card:opacity-100 transition duration-500">
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); } /* Disesuaikan agar loop pas */
+        }
+        .animate-marquee {
+            animation: marquee 40s linear infinite; /* Kecepatan bisa diatur di sini (makin besar makin lambat) */
+        }
+    </style>
+    <section id="feedback" class="py-24 relative bg-[#0a0404] overflow-hidden" x-data="feedbackForm()">
+        <div class="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/black-scales.png')] opacity-20 pointer-events-none"></div>
+        <div class="absolute bottom-0 right-0 w-[600px] h-[600px] bg-meat-red/10 rounded-full blur-[150px] pointer-events-none"></div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                
+                <div class="space-y-8">
+                    <div>
+                        <h4 class="text-meat-gold tracking-[0.3em] uppercase text-xs font-bold mb-4 flex items-center gap-2">
+                            <span class="w-8 h-[1px] bg-meat-gold"></span> Your Voice Matters
+                        </h4>
+                        <h2 class="text-4xl md:text-5xl font-serif font-bold text-white mb-6 leading-tight">
+                            Ceritakan Pengalaman <br>
+                            <span class="text-transparent bg-clip-text bg-gradient-to-r from-meat-red to-red-500">Mewah Anda</span>
+                        </h2>
+                        <p class="text-gray-400 text-sm leading-relaxed max-w-md">
+                            Kepuasan Anda adalah standar tertinggi kami. Bagikan pengalaman Anda menikmati Wagyu A5 atau Salmon Norway kami untuk terus meningkatkan kualitas MeatMaster.
+                        </p>
+                    </div>
+
+                    <div class="bg-white/5 border border-white/5 p-6 rounded-xl backdrop-blur-sm max-w-sm">
+                        <div class="flex gap-1 text-meat-gold text-xs mb-3">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                        <p class="text-gray-300 text-xs italic mb-4">"Dagingnya benar-benar melt di mulut. Pengiriman instant sangat membantu saat butuh mendadak untuk dinner keluarga. Top quality!"</p>
+                        <div class="flex items-center gap-3">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=100&q=80" class="w-10 h-10 rounded-full object-cover border border-meat-gold">
+                            <div>
+                                <h5 class="text-white text-xs font-bold">Alexander Tan</h5>
+                                <span class="text-[9px] text-gray-500 uppercase tracking-wider">Loyal Customer</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="absolute -inset-1 bg-gradient-to-r from-meat-red to-meat-gold rounded-2xl blur opacity-20"></div>
+                    
+                    <div class="relative bg-[#120808] border border-white/10 rounded-2xl p-8 shadow-2xl">
+                        
+                        <div x-show="!submitted" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 scale-95" x-transition:enter-end="opacity-100 scale-100">
+                            <h3 class="text-2xl font-serif font-bold text-white mb-6">Beri Ulasan</h3>
+                            
+                            <div class="mb-6">
+                                <label class="block text-[10px] text-gray-500 uppercase tracking-widest mb-2">Rating Kepuasan</label>
+                                <div class="flex gap-2 text-2xl cursor-pointer">
+                                    <template x-for="i in 5">
+                                        <i class="fa-solid fa-star transition-all duration-200 hover:scale-110" 
+                                           :class="(hoverRating >= i || rating >= i) ? 'text-meat-gold' : 'text-gray-700'"
+                                           @mouseenter="hoverRating = i" 
+                                           @mouseleave="hoverRating = 0"
+                                           @click="rating = i"></i>
+                                    </template>
+                                </div>
+                                <input type="hidden" :value="rating">
+                            </div>
+
+                            <div class="space-y-5">
+                                <div>
+                                    <input type="text" x-model="name" placeholder="Nama Lengkap" class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-meat-gold transition text-sm">
+                                </div>
+                                <div>
+                                    <textarea x-model="message" rows="4" placeholder="Tulis pengalaman Anda di sini..." class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-white placeholder-gray-600 focus:outline-none focus:border-meat-gold transition text-sm resize-none"></textarea>
+                                </div>
+                                
+                                <button @click="submitForm" :disabled="rating === 0 || !name" class="w-full bg-gradient-to-r from-meat-red to-red-800 text-white font-bold py-4 rounded-lg uppercase tracking-widest text-xs hover:shadow-[0_0_20px_rgba(138,28,28,0.4)] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed group">
+                                    Kirim Ulasan <i class="fa-solid fa-paper-plane ml-2 group-hover:translate-x-1 transition-transform"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div x-show="submitted" class="text-center py-10" style="display: none;" x-transition:enter="transition ease-out duration-500 delay-200" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0">
+                            <div class="w-20 h-20 bg-green-500/10 rounded-full flex items-center justify-center mx-auto mb-6 border border-green-500/30">
+                                <i class="fa-solid fa-check text-4xl text-green-500"></i>
+                            </div>
+                            <h3 class="text-2xl font-serif font-bold text-white mb-2">Terima Kasih!</h3>
+                            <p class="text-gray-400 text-sm mb-6">Ulasan Anda sangat berarti bagi kami untuk terus menyajikan kualitas daging terbaik.</p>
+                            <button @click="resetForm" class="text-meat-gold text-xs font-bold uppercase tracking-widest hover:underline">Kirim Ulasan Lain</button>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+    <section id="contact" class="py-24 relative bg-[#030101] border-t border-white/5">
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/dark-leather.png')] opacity-10 pointer-events-none"></div>
+        
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="text-center mb-16">
+                <h4 class="text-meat-gold tracking-[0.3em] uppercase text-xs mb-3 font-bold">VIP Concierge</h4>
+                <h2 class="text-4xl md:text-5xl font-serif font-bold text-white mb-6">Visit <span class="text-meat-red">MeatMaster</span> HQ</h2>
+                <p class="text-gray-400 text-sm leading-relaxed max-w-2xl mx-auto">
+                    Kunjungi butik daging kami untuk melihat langsung kualitas potongan Wagyu A5 atau hubungi layanan concierge kami untuk pemesanan khusus.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+                
+                <div class="group bg-[#0f0505] border border-white/5 p-8 rounded-2xl hover:border-meat-gold/50 transition-all duration-500 hover:-translate-y-2 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition transform group-hover:scale-110">
+                        <i class="fa-brands fa-whatsapp text-6xl text-meat-gold"></i>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-meat-red/10 border border-meat-red/30 flex items-center justify-center text-meat-red mb-6 group-hover:bg-meat-red group-hover:text-white transition-colors">
+                        <i class="fa-solid fa-phone-volume"></i>
+                    </div>
+                    <h3 class="text-xl font-serif font-bold text-white mb-2">Layanan Pemesanan</h3>
+                    <p class="text-gray-500 text-xs mb-6">Konsultasi potongan daging & pengiriman instant.</p>
+                    <a href="#" class="inline-flex items-center gap-2 text-meat-gold text-xs font-bold uppercase tracking-widest hover:text-white transition">
+                        Chat Sekarang <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="group bg-[#0f0505] border border-white/5 p-8 rounded-2xl hover:border-meat-gold/50 transition-all duration-500 hover:-translate-y-2 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition transform group-hover:scale-110">
+                        <i class="fa-solid fa-map-location-dot text-6xl text-meat-gold"></i>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-meat-gold/10 border border-meat-gold/30 flex items-center justify-center text-meat-gold mb-6 group-hover:bg-meat-gold group-hover:text-black transition-colors">
+                        <i class="fa-solid fa-location-dot"></i>
+                    </div>
+                    <h3 class="text-xl font-serif font-bold text-white mb-2">Butik Utama</h3>
+                    <p class="text-gray-500 text-xs mb-6">Jl. Senopati No. 88, Kebayoran Baru, Jakarta Selatan.</p>
+                    <a href="#" class="inline-flex items-center gap-2 text-meat-gold text-xs font-bold uppercase tracking-widest hover:text-white transition">
+                        Lihat Rute <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="group bg-[#0f0505] border border-white/5 p-8 rounded-2xl hover:border-meat-gold/50 transition-all duration-500 hover:-translate-y-2 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition transform group-hover:scale-110">
+                        <i class="fa-regular fa-envelope-open text-6xl text-meat-gold"></i>
+                    </div>
+                    <div class="w-12 h-12 rounded-full bg-blue-900/10 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-6 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                        <i class="fa-regular fa-handshake"></i>
+                    </div>
+                    <h3 class="text-xl font-serif font-bold text-white mb-2">Kemitraan (B2B)</h3>
+                    <p class="text-gray-500 text-xs mb-6">Suplai restoran, hotel, dan reseller resmi.</p>
+                    <a href="#" class="inline-flex items-center gap-2 text-meat-gold text-xs font-bold uppercase tracking-widest hover:text-white transition">
+                        Kirim Penawaran <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+            </div>
+
+            <div class="relative w-full h-[400px] rounded-2xl overflow-hidden border border-white/10 shadow-2xl group">
+                <div class="absolute inset-0 z-10 pointer-events-none bg-gradient-to-t from-[#030101] via-transparent to-transparent"></div>
+                
+                <iframe 
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3966.290825310657!2d106.80877931476916!3d-6.225330995493481!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e69f15047b8c8d3%3A0x6295764032549229!2sJl.%20Senopati%2C%20Kec.%20Kby.%20Baru%2C%20Kota%20Jakarta%20Selatan%2C%20Daerah%20Khusus%20Ibukota%20Jakarta!5e0!3m2!1sen!2sid!4v1678888888888!5m2!1sen!2sid" 
+                    width="100%" 
+                    height="100%" 
+                    style="border:0; filter: grayscale(100%) invert(92%) contrast(83%);" 
+                    allowfullscreen="" 
+                    loading="lazy" 
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>
+
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center group-hover:-translate-y-4 transition-transform duration-500">
+                    <div class="relative">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-meat-red opacity-75"></span>
+                        <div class="relative w-12 h-12 bg-meat-red rounded-full border-4 border-[#030101] flex items-center justify-center text-white shadow-2xl">
+                            <i class="fa-solid fa-location-dot text-xl"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3 bg-[#030101]/90 backdrop-blur px-4 py-2 rounded border border-meat-gold/50 shadow-xl text-center">
+                        <span class="block text-meat-gold font-bold text-xs uppercase tracking-widest">MeatMaster HQ</span>
+                        <span class="text-[9px] text-gray-400">Open: 08:00 - 22:00</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+    <section class="relative py-28 overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1558030006-450675393462?q=80&w=2000&auto=format&fit=crop')] bg-fixed bg-cover bg-center opacity-40"></div>
+        
+        <div class="absolute inset-0 bg-gradient-to-t from-[#050101] via-[#050101]/90 to-[#050101]/80"></div>
+        
+        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-20 pointer-events-none"></div>
+
+        <div class="container mx-auto px-6 relative z-10">
+            <div class="max-w-5xl mx-auto p-[1px] rounded-3xl bg-gradient-to-r from-transparent via-meat-gold/40 to-transparent shadow-[0_0_100px_rgba(138,28,28,0.2)]">
+                <div class="bg-[#0a0404]/90 backdrop-blur-xl rounded-[23px] px-8 py-16 md:px-24 md:py-20 text-center relative overflow-hidden group">
+                    
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-64 bg-meat-gold/10 rounded-full blur-[100px] pointer-events-none"></div>
+                    <div class="absolute -bottom-20 -right-20 w-64 h-64 bg-meat-red/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+                    <div class="relative z-10 mb-8 inline-flex items-center justify-center w-20 h-20 rounded-full border border-meat-gold/30 bg-[#0f0505] shadow-[0_0_30px_rgba(212,175,55,0.15)] group-hover:scale-110 transition-transform duration-500">
+                        <i class="fa-solid fa-crown text-3xl text-meat-gold animate-pulse"></i>
+                    </div>
+
+                    <h2 class="relative z-10 text-4xl md:text-6xl font-serif font-bold text-white mb-6 leading-tight">
+                        Ready to <span class="italic text-transparent bg-clip-text bg-gradient-to-r from-meat-gold via-yellow-200 to-meat-gold">Upgrade</span> <br>
+                        Your Dinner Tonight?
+                    </h2>
+                    
+                    <p class="relative z-10 text-gray-400 mb-12 text-sm md:text-base leading-relaxed max-w-2xl mx-auto font-light">
+                        Jangan biarkan momen spesial berlalu dengan hidangan biasa. Pesan <strong class="text-white">Wagyu A5</strong> atau <strong class="text-white">Salmon Premium</strong> sekarang, dan rasakan kemewahan restoran bintang 5 di meja makan Anda dalam <span class="text-meat-red font-bold">kurang dari 2 jam</span>.
+                    </p>
+
+                    <div class="relative z-10 flex flex-col md:flex-row gap-5 justify-center items-center">
+                        
+                        <button @click="document.getElementById('products').scrollIntoView({behavior: 'smooth'})" class="w-full md:w-auto min-w-[200px] py-4 bg-gradient-to-r from-meat-red to-red-900 text-white font-bold uppercase tracking-[0.2em] text-xs rounded hover:shadow-[0_0_30px_rgba(138,28,28,0.6)] hover:-translate-y-1 transition-all duration-300 relative overflow-hidden group/btn">
+                            <span class="relative z-10">Pesan Sekarang</span>
+                            <div class="absolute inset-0 bg-white/20 translate-y-full group-hover/btn:translate-y-0 transition-transform duration-300"></div>
+                        </button>
+
+                        <a href="https://wa.me/6288985454681" target="_blank" class="w-full md:w-auto min-w-[200px] py-4 border border-meat-gold/40 text-meat-gold font-bold uppercase tracking-[0.2em] text-xs rounded hover:bg-meat-gold hover:text-black hover:border-meat-gold transition-all duration-300 flex items-center justify-center gap-2 group/wa">
+                            <i class="fa-brands fa-whatsapp text-lg group-hover/wa:scale-110 transition-transform"></i> Chat Chef
+                        </a>
+
+                    </div>
+                    
+                    <p class="relative z-10 mt-8 text-[10px] text-gray-600 uppercase tracking-widest">
+                        <i class="fa-solid fa-shield-halved mr-1 text-meat-gold"></i> Garansi 100% Uang Kembali Jika Daging Tidak Segar
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+   
+      
+   
+
+    <footer class="bg-[#030101] border-t border-white/10 pt-20 pb-10">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+                <div class="space-y-6">
+                    <a href="#" class="text-2xl font-serif font-bold text-white tracking-widest uppercase">
+                        MEAT<span class="text-meat-red">MASTER</span>
+                    </a>
+                    <p class="text-gray-500 text-sm leading-relaxed">
+                        Penyedia daging Wagyu dan Salmon premium No. 1 di Indonesia. Kualitas restoran bintang lima, kini hadir di dapur Anda.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold uppercase tracking-widest mb-6 text-xs text-meat-gold">Produk</h4>
+                    <ul class="space-y-3 text-gray-500 text-sm">
+                        <li><a href="#" class="hover:text-meat-red transition">Wagyu Series</a></li>
+                        <li><a href="#" class="hover:text-meat-red transition">Salmon Norway</a></li>
+                        <li><a href="#" class="hover:text-meat-red transition">Bumbu Marinasi</a></li>
+                        <li><a href="#" class="hover:text-meat-red transition">Bundling Hemat</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold uppercase tracking-widest mb-6 text-xs text-meat-gold">Bantuan</h4>
+                    <ul class="space-y-3 text-gray-500 text-sm">
+                        <li><a href="#" class="hover:text-meat-red transition">Cara Memasak</a></li>
+                        <li><a href="#" class="hover:text-meat-red transition">Pengiriman</a></li>
+                        <li><a href="#" class="hover:text-meat-red transition">FAQ</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold uppercase tracking-widest mb-6 text-xs text-meat-gold">Newsletter</h4>
+                    <div class="relative">
+                        <input type="email" placeholder="Email Anda" class="w-full bg-white/5 border border-white/10 rounded px-4 py-3 text-white focus:outline-none focus:border-meat-red text-sm">
+                        <button class="absolute right-1 top-1 bottom-1 bg-meat-red text-white px-4 rounded hover:bg-white hover:text-meat-dark transition"><i class="fa-solid fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-white/10 pt-8 text-center text-gray-600 text-xs">
+                &copy; 2024 MeatMaster Indonesia. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+    <div x-show="cartOpen" class="relative z-[100]" style="display: none;">
+        <div x-show="cartOpen" x-transition.opacity class="fixed inset-0 bg-black/90 backdrop-blur-sm" @click="cartOpen = false"></div>
+        
+        <div class="fixed inset-0 overflow-hidden">
+            <div class="absolute inset-0 overflow-hidden">
+                <div class="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-0 md:pl-10">
+                    <div x-show="cartOpen" x-transition:enter="transform transition ease-in-out duration-500" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transform transition ease-in-out duration-500" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" class="pointer-events-auto w-screen max-w-md">
+                        <div class="flex h-full flex-col bg-[#0f0505] border-l border-white/10 shadow-2xl">
+                            
+                            <div class="flex items-center justify-between px-6 py-6 border-b border-white/10 bg-[#160a08]">
+                                <h2 class="text-xl font-serif font-bold text-white">Keranjang Daging</h2>
+                                <button type="button" class="text-gray-400 hover:text-white transition" @click="cartOpen = false">
+                                    <i class="fa-solid fa-xmark text-2xl"></i>
+                                </button>
+                            </div>
+
+                            <div class="flex-1 overflow-y-auto px-6 py-6">
+                                <ul role="list" class="-my-6 divide-y divide-white/5">
+                                    <li x-show="cart.length === 0" class="py-12 text-center flex flex-col items-center">
+                                        <i class="fa-solid fa-drumstick-bite text-4xl text-gray-700 mb-4"></i>
+                                        <p class="text-gray-500">Belum ada daging di sini.</p>
+                                    </li>
+
+                                    <template x-for="(item, index) in cart" :key="index">
+                                        <li class="flex py-6">
+                                            <div class="h-20 w-20 flex-shrink-0 overflow-hidden rounded border border-white/10">
+                                                <img :src="item.image" :alt="item.name" class="h-full w-full object-cover">
+                                            </div>
+                                            <div class="ml-4 flex flex-1 flex-col">
+                                                <div class="flex justify-between text-base font-medium text-white">
+                                                    <h3 x-text="item.name" class="line-clamp-1"></h3>
+                                                    <p class="ml-4 text-meat-gold whitespace-nowrap" x-text="formatRupiah(item.price * item.quantity)"></p>
+                                                </div>
+                                                <p class="mt-1 text-xs text-gray-500" x-text="item.category"></p>
+                                                <div class="flex flex-1 items-end justify-between text-sm mt-2">
+                                                    <div class="flex items-center border border-white/20 rounded bg-white/5">
+                                                        <button @click="updateQuantity(item.id, -1)" class="px-2 text-white hover:text-meat-red">-</button>
+                                                        <span class="px-2 text-white text-xs" x-text="item.quantity"></span>
+                                                        <button @click="updateQuantity(item.id, 1)" class="px-2 text-white hover:text-green-400">+</button>
+                                                    </div>
+                                                    <button @click="removeFromCart(item.id)" class="text-xs text-red-500 hover:text-red-400">Hapus</button>
+                                                </div>
+                                            </div>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </div>
+
+                            <div class="border-t border-white/10 px-6 py-6 bg-[#160a08]" x-show="cart.length > 0">
+                                <div class="space-y-4 mb-6">
+                                    <input type="text" x-model="customerName" placeholder="Nama Penerima" class="w-full bg-black/30 border border-white/10 rounded px-3 py-2 text-white text-sm focus:border-meat-red focus:outline-none">
+                                    <input type="tel" x-model="customerPhone" placeholder="Nomor WhatsApp" class="w-full bg-black/30 border border-white/10 rounded px-3 py-2 text-white text-sm focus:border-meat-red focus:outline-none">
+                                    <select x-model="selectedPayment" class="w-full bg-black/30 border border-white/10 rounded px-3 py-2 text-white text-sm focus:border-meat-red focus:outline-none">
+                                        <option value="" disabled selected>Pilih Pembayaran</option>
+                                        <option value="Transfer BCA" class="bg-black text-white">Transfer BCA</option>
+                                        <option value="QRIS" class="bg-black text-white">QRIS</option>
+                                        <option value="COD (Jakarta)" class="bg-black text-white">COD (Jakarta Only)</option>
+                                    </select>
+                                </div>
+
+                                <div class="flex gap-2 mb-4">
+                                    <input type="text" x-model="couponCode" placeholder="KODE PROMO" class="w-full bg-white/5 border border-white/10 rounded px-3 py-2 text-white text-sm uppercase">
+                                    <button @click="applyCoupon" class="bg-white/10 text-white px-4 rounded hover:bg-meat-gold hover:text-black transition text-sm font-bold">CEK</button>
+                                </div>
+                                <p x-show="couponMessage" x-text="couponMessage" class="text-xs mb-4" :class="couponSuccess ? 'text-green-400' : 'text-red-400'"></p>
+
+                                <div class="space-y-2 text-sm text-gray-400 mb-6">
+                                    <div class="flex justify-between"><p>Subtotal</p><p x-text="formatRupiah(subtotal)"></p></div>
+                                    <div x-show="discountPercent > 0" class="flex justify-between text-green-400"><p>Diskon</p><p x-text="'- ' + formatRupiah(discountAmount)"></p></div>
+                                    <div class="flex justify-between text-xl font-bold text-white pt-4 border-t border-white/10"><p>Total</p><p class="text-meat-gold" x-text="formatRupiah(total)"></p></div>
+                                </div>
+
+                                <button @click="checkoutWhatsApp" class="w-full bg-meat-red text-white font-bold py-3 rounded hover:bg-white hover:text-meat-red transition uppercase tracking-widest flex justify-center items-center gap-2">
+                                    <span>Pesan via WhatsApp</span> <i class="fa-brands fa-whatsapp"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+          function feedbackForm() {
+            return {
+                rating: 0,
+                hoverRating: 0,
+                name: '',
+                message: '',
+                submitted: false,
+                
+                submitForm() {
+                    // Simulasi loading/sending
+                    if (this.rating > 0 && this.name) {
+                        // Di sini bisa ditambahkan logika kirim ke API/Email/WhatsApp
+                        this.submitted = true;
+                    }
+                },
+                
+                resetForm() {
+                    this.submitted = false;
+                    this.rating = 0;
+                    this.name = '';
+                    this.message = '';
+                }
+            }
+        }
+        function meatMasterApp() {
+            return {
+                cartOpen: false,
+                isScrolled: false,
+                activeCategory: 'Semua',
+                categories: ['Semua', 'Wagyu Beef', 'Salmon', 'Marinasi', 'Bundling'],
+                
+                // DATA PRODUK (MEATMASTER)
+               // --- DATA PRODUK LENGKAP (TOTAL 48 ITEMS) ---
+                products: [
+                    // --- KATEGORI: WAGYU BEEF ---
+                    { id: 1, name: 'Wagyu A5 Ribeye (200g)', category: 'Wagyu Beef', price: 850000, description: 'Daging sapi Jepang grade tertinggi dengan marbling sempurna.', image: 'https://images.unsplash.com/photo-1544025162-d76690b67f61?auto=format&fit=crop&w=600&q=80' },
+                    { id: 3, name: 'US Angus Sirloin (200g)', category: 'Wagyu Beef', price: 150000, description: 'Steak US Angus pilihan, cocok untuk grilling di rumah.', image: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=600&q=80' },
+                    { id: 6, name: 'Saikoro Wagyu Cubes (500g)', category: 'Wagyu Beef', price: 135000, description: 'Potongan dadu wagyu meltique, sangat empuk.', image: 'https://images.unsplash.com/photo-1594041680534-e8c8cdebd659?auto=format&fit=crop&w=600&q=80' },
+                    // New Wagyu Items
+                    { id: 101, name: 'Wagyu A5 Striploin (200g)', category: 'Wagyu Beef', price: 820000, description: 'Potongan has luar dengan lemak pinggir yang gurih.', image: 'https://images.unsplash.com/photo-1615937657715-bc7b4b7962c1?auto=format&fit=crop&w=600&q=80' },
+                    { id: 102, name: 'Wagyu MB7 Tenderloin (200g)', category: 'Wagyu Beef', price: 350000, description: 'Bagian paling lembut tanpa lemak, tekstur seperti mentega.', image: 'https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=600&q=80' },
+                    { id: 103, name: 'Wagyu Shortplate Slice (500g)', category: 'Wagyu Beef', price: 120000, description: 'Irisan tipis berlemak, cocok untuk Shabu-shabu atau Rice Bowl.', image: 'https://images.unsplash.com/photo-1534939561126-855b8675edd7?auto=format&fit=crop&w=600&q=80' },
+                    { id: 104, name: 'Wagyu Brisket Whole (1kg)', category: 'Wagyu Beef', price: 280000, description: 'Sandung lamur utuh, sempurna untuk diasap (smoked beef).', image: 'https://images.unsplash.com/photo-1551028150-64b9f398f678?auto=format&fit=crop&w=600&q=80' },
+                    { id: 105, name: 'Premium Ox Tongue (Gyutan)', category: 'Wagyu Beef', price: 180000, description: 'Lidah sapi bersih, sudah diiris tipis untuk yakiniku.', image: 'https://images.unsplash.com/photo-1592686092916-61795c38754c?auto=format&fit=crop&w=600&q=80' },
+                    { id: 106, name: 'Wagyu Rump Cap / Picanha', category: 'Wagyu Beef', price: 220000, description: 'Potongan favorit Brazil dengan lapisan lemak atas yang tebal.', image: 'https://images.unsplash.com/photo-1619701117518-e37ea738b556?auto=format&fit=crop&w=600&q=80' },
+                    { id: 107, name: 'Wagyu Minced Beef (500g)', category: 'Wagyu Beef', price: 95000, description: 'Daging giling wagyu premium, rendah urat, juicy.', image: 'https://images.unsplash.com/photo-1588168333986-5078d3ae3976?auto=format&fit=crop&w=600&q=80' },
+                    { id: 108, name: 'Wagyu Tomahawk MB5 (1.2kg)', category: 'Wagyu Beef', price: 1350000, description: 'Ribeye dengan tulang panjang, showstopper untuk BBQ party.', image: 'https://images.unsplash.com/photo-1502570149819-b226063e1501?auto=format&fit=crop&w=600&q=80' },
+                    { id: 109, name: 'Wagyu Karubi Slice (500g)', category: 'Wagyu Beef', price: 145000, description: 'Iga tanpa tulang iris tipis, marbling melimpah.', image: 'https://images.unsplash.com/photo-1623855244183-52fd8d3ce2f7?auto=format&fit=crop&w=600&q=80' },
+                    { id: 110, name: 'Wagyu T-Bone Steak (400g)', category: 'Wagyu Beef', price: 450000, description: 'Dua tekstur dalam satu potongan: Tenderloin & Striploin.', image: 'https://images.unsplash.com/photo-1594041680534-e8c8cdebd659?auto=format&fit=crop&w=600&q=80' },
+
+                    // --- KATEGORI: SALMON ---
+                    { id: 2, name: 'Norwegian Salmon Fillet (500g)', category: 'Salmon', price: 185000, description: 'Salmon atlantik segar, kaya Omega-3.', image: 'https://images.unsplash.com/photo-1499125562588-29fb8a56b5d5?auto=format&fit=crop&w=600&q=80' },
+                    { id: 7, name: 'Salmon Head (Kepala)', category: 'Salmon', price: 45000, description: 'Kepala salmon besar, cocok untuk sup.', image: 'https://images.unsplash.com/photo-1519708227418-c8fd9a3a2720?auto=format&fit=crop&w=600&q=80' },
+                    // New Salmon Items
+                    { id: 201, name: 'Trout Salmon Fillet (500g)', category: 'Salmon', price: 165000, description: 'Warna lebih merah, rasa lebih intens dibanding Norwegia.', image: 'https://images.unsplash.com/photo-1548586196-aa5803b77379?auto=format&fit=crop&w=600&q=80' },
+                    { id: 202, name: 'Smoked Salmon Slices (100g)', category: 'Salmon', price: 85000, description: 'Salmon asap siap makan, cocok untuk bagel atau salad.', image: 'https://images.unsplash.com/photo-1585671720293-66f91d575778?auto=format&fit=crop&w=600&q=80' },
+                    { id: 203, name: 'Salmon Belly Strip / Harasu', category: 'Salmon', price: 75000, description: 'Bagian perut salmon paling berlemak dan gurih.', image: 'https://images.unsplash.com/photo-1560717845-968823efbee1?auto=format&fit=crop&w=600&q=80' },
+                    { id: 204, name: 'Salmon Kirimi Steak (200g)', category: 'Salmon', price: 65000, description: 'Potongan steak dengan kulit, mudah dipanggang.', image: 'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?auto=format&fit=crop&w=600&q=80' },
+                    { id: 205, name: 'Salmon Kama / Collar', category: 'Salmon', price: 55000, description: 'Leher salmon, daging sangat lembut dan juicy.', image: 'https://images.unsplash.com/photo-1519708227418-c8fd9a3a2720?auto=format&fit=crop&w=600&q=80' },
+                    { id: 206, name: 'Salmon Roe / Ikura (50g)', category: 'Salmon', price: 120000, description: 'Telur ikan salmon marinasi shoyu premium.', image: 'https://images.unsplash.com/photo-1624823183480-1a7b05934570?auto=format&fit=crop&w=600&q=80' },
+                    { id: 207, name: 'Salmon Skin Raw (500g)', category: 'Salmon', price: 35000, description: 'Kulit salmon bersih untuk digoreng krispi (salted egg).', image: 'https://images.unsplash.com/photo-1516684732162-798a0062be99?auto=format&fit=crop&w=600&q=80' },
+                    { id: 208, name: 'Salmon Poke Cubes (250g)', category: 'Salmon', price: 95000, description: 'Potongan dadu sashimi grade untuk Poke Bowl.', image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80' },
+                    { id: 209, name: 'Salmon Kabutoyaki', category: 'Salmon', price: 55000, description: 'Kepala salmon marinasi manis gurih siap bakar.', image: 'https://images.unsplash.com/photo-1611068228383-7d8f583f78e4?auto=format&fit=crop&w=600&q=80' },
+                    { id: 210, name: 'Salmon En Croute', category: 'Salmon', price: 180000, description: 'Salmon bungkus puff pastry dengan bayam dan krim.', image: 'https://images.unsplash.com/photo-1634827568523-2617d5c70757?auto=format&fit=crop&w=600&q=80' },
+
+                    // --- KATEGORI: MARINASI (SAUCES) ---
+                    { id: 4, name: 'Black Pepper Sauce (250ml)', category: 'Marinasi', price: 45000, description: 'Saus lada hitam racikan chef.', image: 'https://images.unsplash.com/photo-1626844131082-256783844137?auto=format&fit=crop&w=600&q=80' },
+                    { id: 8, name: 'Mushroom Sauce (250ml)', category: 'Marinasi', price: 50000, description: 'Saus jamur creamy dengan potongan champignon.', image: 'https://images.unsplash.com/photo-1476124369491-e7addf5db371?auto=format&fit=crop&w=600&q=80' },
+                    // New Marinasi Items
+                    { id: 301, name: 'Japanese Teriyaki (250ml)', category: 'Marinasi', price: 40000, description: 'Manis gurih autentik, cocok untuk salmon & ayam.', image: 'https://images.unsplash.com/photo-1633436375080-60b61400494e?auto=format&fit=crop&w=600&q=80' },
+                    { id: 302, name: 'Korean Bulgogi Marinade', category: 'Marinasi', price: 45000, description: 'Bumbu rendaman daging manis dengan pir korea.', image: 'https://images.unsplash.com/photo-1627286376510-1847190eb87e?auto=format&fit=crop&w=600&q=80' },
+                    { id: 303, name: 'Classic BBQ Sauce', category: 'Marinasi', price: 35000, description: 'Smokey dan tangy, wajib untuk grill party.', image: 'https://images.unsplash.com/photo-1616428796853-4877da407c6e?auto=format&fit=crop&w=600&q=80' },
+                    { id: 304, name: 'Garlic Butter Spread', category: 'Marinasi', price: 55000, description: 'Mentega bawang putih herbs untuk olesan steak.', image: 'https://images.unsplash.com/photo-1589923188900-85dae5233271?auto=format&fit=crop&w=600&q=80' },
+                    { id: 305, name: 'Chimichurri Sauce', category: 'Marinasi', price: 60000, description: 'Saus hijau segar ala Argentina (Parsley, Garlic, Oil).', image: 'https://images.unsplash.com/photo-1613568770467-33230a6c6697?auto=format&fit=crop&w=600&q=80' },
+                    { id: 306, name: 'Truffle Mushroom Oil', category: 'Marinasi', price: 120000, description: 'Minyak aroma truffle putih yang mewah.', image: 'https://images.unsplash.com/photo-1606756627608-2c25368a5c36?auto=format&fit=crop&w=600&q=80' },
+                    { id: 307, name: 'Spicy Gochujang', category: 'Marinasi', price: 40000, description: 'Pasta cabai korea fermentasi, pedas mantap.', image: 'https://images.unsplash.com/photo-1548590623-a18a5996f481?auto=format&fit=crop&w=600&q=80' },
+                    { id: 308, name: 'Yakiniku Dipping Sauce', category: 'Marinasi', price: 45000, description: 'Saus cocolan shoyu wijen untuk daging bakar.', image: 'https://images.unsplash.com/photo-1585238342024-78d387f4a707?auto=format&fit=crop&w=600&q=80' },
+                    { id: 309, name: 'Lemon Butter Sauce', category: 'Marinasi', price: 50000, description: 'Saus creamy asam segar, jodohnya ikan salmon.', image: 'https://images.unsplash.com/photo-1622340263683-1b9136c1c243?auto=format&fit=crop&w=600&q=80' },
+                    { id: 310, name: 'Himalayan Salt & Herbs Rub', category: 'Marinasi', price: 65000, description: 'Campuran garam pink dan rempah kering premium.', image: 'https://images.unsplash.com/photo-1627993437293-274e79038230?auto=format&fit=crop&w=600&q=80' },
+
+                    // --- KATEGORI: BUNDLING (PACKAGES) ---
+                    { id: 5, name: 'BBQ Grill Set Family', category: 'Bundling', price: 550000, description: 'Paket lengkap: 500g Slice, Saikoro, Sosis, BBQ.', image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80' },
+                    // New Bundling Items
+                    { id: 401, name: 'Shabu-Shabu Home Kit', category: 'Bundling', price: 350000, description: 'US Beef Slice 500g, Bakso Seafood, Kaldu, Sayuran.', image: 'https://images.unsplash.com/photo-1574484284002-952d92456975?auto=format&fit=crop&w=600&q=80' },
+                    { id: 402, name: 'Ultimate Grill Platter (4 Pax)', category: 'Bundling', price: 750000, description: 'Wagyu Steak, Shortplate, Saikoro, Lidah, 3 Saus.', image: 'https://images.unsplash.com/photo-1544025162-d76690b67f61?auto=format&fit=crop&w=600&q=80' },
+                    { id: 403, name: 'Burger DIY Kit (4 Pcs)', category: 'Bundling', price: 200000, description: '4 Wagyu Patties, Brioche Buns, Keju, Saus Burger.', image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80' },
+                    { id: 404, name: 'Salmon Mentai Rice Kit', category: 'Bundling', price: 180000, description: 'Salmon Dadu, Saus Mentai, Nori, Tobiko (Tanpa Nasi).', image: 'https://images.unsplash.com/photo-1552590635-27c2c2128abf?auto=format&fit=crop&w=600&q=80' },
+                    { id: 405, name: 'Steak Date Night (2 Pax)', category: 'Bundling', price: 450000, description: '2 Pcs Sirloin, Mashed Potato Instan, Blackpepper, Asparagus.', image: 'https://images.unsplash.com/photo-1514326640560-7d063ef2aed5?auto=format&fit=crop&w=600&q=80' },
+                    { id: 406, name: 'Korean BBQ Set', category: 'Bundling', price: 320000, description: 'Beef Bulgogi 500g, Kimchi, Selada, Gochujang.', image: 'https://images.unsplash.com/photo-1594041680534-e8c8cdebd659?auto=format&fit=crop&w=600&q=80' },
+                    { id: 407, name: 'Breakfast Sausage & Bacon', category: 'Bundling', price: 150000, description: 'Beef Bacon 250g, Sosis Bratwurst 5pcs, Hashbrown.', image: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?auto=format&fit=crop&w=600&q=80' },
+                    { id: 408, name: 'Diet Meal Prep (1 Week)', category: 'Bundling', price: 400000, description: '7 porsi (Ayam/Sapi Lean) sudah marinasi, siap grill.', image: 'https://images.unsplash.com/photo-1547496502-ffa22b388955?auto=format&fit=crop&w=600&q=80' },
+                    { id: 409, name: 'Kids Bento Meatballs', category: 'Bundling', price: 120000, description: 'Bakso Sapi Wagyu, Sosis Mini, Nori Furikake.', image: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=600&q=80' },
+                    { id: 410, name: 'Party Skewers Set', category: 'Bundling', price: 250000, description: '20 Tusuk Sate Yakitori (Ayam & Sapi), Saus Tare.', image: 'https://images.unsplash.com/photo-1532634968854-6343cc119def?auto=format&fit=crop&w=600&q=80' },
+                ],
+
+                // FLASH SALE DATA
+              // --- UPDATE DATA FLASH SALE (8 ITEMS) ---
+                flashSaleProducts: [
+                    // 1. Tomahawk (Existing)
+                    { 
+                        id: 901, 
+                        name: 'Tomahawk Steak (1.2kg)', 
+                        category: 'Premium Cut', 
+                        price: 1200000, 
+                        originalPrice: 1500000, 
+                        discountInfo: 'HEMAT 300RB', 
+                        stock: 2, 
+                        soldPercent: 92, 
+                        image: 'https://images.unsplash.com/photo-1544025162-d76690b67f61?auto=format&fit=crop&w=600&q=80' 
+                    },
+                    // 2. Salmon Sashimi (Existing)
+                    { 
+                        id: 902, 
+                        name: 'Salmon Sashimi Grade', 
+                        category: 'Salmon', 
+                        price: 250000, 
+                        originalPrice: 350000, 
+                        discountInfo: 'FLASH 30%', 
+                        stock: 5, 
+                        soldPercent: 70, 
+                        image: 'https://images.unsplash.com/photo-1553163147-621936f6d525?auto=format&fit=crop&w=600&q=80' 
+                    },
+                    // 3. Wagyu Patties (Existing)
+                    { 
+                        id: 903, 
+                        name: 'Wagyu Burger Patties', 
+                        category: 'Instant', 
+                        price: 100000, 
+                        originalPrice: 150000, 
+                        discountInfo: 'BUY 3 GET 4', 
+                        stock: 10, 
+                        soldPercent: 50, 
+                        image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80' 
+                    },
+                    
+                    // --- 5 PRODUK BARU ---
+                    
+                    // 4. Hokkaido Snow Beef
+                    { 
+                        id: 904, 
+                        name: 'Hokkaido Snow Beef A5', 
+                        category: 'Rare Item', 
+                        price: 1850000, 
+                        originalPrice: 2500000, 
+                        discountInfo: 'ONLY 1 LEFT', 
+                        stock: 1, 
+                        soldPercent: 95, 
+                        image: 'https://images.unsplash.com/photo-1615937657715-bc7b4b7962c1?auto=format&fit=crop&w=600&q=80' 
+                    },
+                    // 5. US Scallop
+                    { 
+                        id: 905, 
+                        name: 'US Jumbo Scallops (500g)', 
+                        category: 'Seafood', 
+                        price: 320000, 
+                        originalPrice: 450000, 
+                        discountInfo: '25% OFF', 
+                        stock: 8, 
+                        soldPercent: 40, 
+                        image: 'https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?auto=format&fit=crop&w=600&q=80' 
+                    },
+                    // 6. Lamb Rack
+                    { 
+                        id: 906, 
+                        name: 'Aus. Lamb Rack (8 Ribs)', 
+                        category: 'Lamb', 
+                        price: 480000, 
+                        originalPrice: 650000, 
+                        discountInfo: 'BEST SELLER', 
+                        stock: 4, 
+                        soldPercent: 80, 
+                        image: 'https://images.unsplash.com/photo-1603360946369-dc9bb6f54262?auto=format&fit=crop&w=600&q=80' 
+                    },
+                    // 7. Truffle Paste
+                    { 
+                        id: 907, 
+                        name: 'Black Truffle Pate (90g)', 
+                        category: 'Condiment', 
+                        price: 175000, 
+                        originalPrice: 250000, 
+                        discountInfo: 'IMPORT', 
+                        stock: 12, 
+                        soldPercent: 30, 
+                        image: 'https://images.unsplash.com/photo-1606756627608-2c25368a5c36?auto=format&fit=crop&w=600&q=80' 
+                    },
+                    // 8. Oxtail (Buntut)
+                    { 
+                        id: 908, 
+                        name: 'Premium Oxtail Center Cut', 
+                        category: 'Soup Cut', 
+                        price: 145000, 
+                        originalPrice: 190000, 
+                        discountInfo: 'HOT DEAL', 
+                        stock: 6, 
+                        soldPercent: 65, 
+                        image: 'https://images.unsplash.com/photo-1548943487-a2e4e43b485c?auto=format&fit=crop&w=600&q=80' 
+                    }
+                ],
+
+                // Cart State
+                cart: [],
+                customerName: '',
+                customerPhone: '',
+                selectedPayment: '',
+                couponCode: '',
+                couponMessage: '',
+                couponSuccess: false,
+                discountPercent: 0,
+                activeCouponName: '',
+
+                // Getters
+                get filteredProducts() {
+                    if (this.activeCategory === 'Semua') return this.products;
+                    return this.products.filter(p => p.category === this.activeCategory);
+                },
+                get cartTotalItems() {
+                    return this.cart.reduce((total, item) => total + item.quantity, 0);
+                },
+                get subtotal() {
+                    return this.cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+                },
+                get discountAmount() {
+                    return Math.round(this.subtotal * (this.discountPercent / 100));
+                },
+                get total() {
+                    return this.subtotal - this.discountAmount;
+                },
+
+                // Functions
+                addToCart(product) {
+                    const existing = this.cart.find(i => i.id === product.id);
+                    if (existing) existing.quantity++;
+                    else this.cart.push({ ...product, quantity: 1 });
+                    this.cartOpen = true;
+                    if(this.couponSuccess) this.applyCoupon();
+                },
+                updateQuantity(id, change) {
+                    const item = this.cart.find(i => i.id === id);
+                    if (item) {
+                        item.quantity += change;
+                        if (item.quantity <= 0) this.removeFromCart(id);
+                    }
+                    if(this.couponSuccess) this.applyCoupon();
+                },
+                removeFromCart(id) {
+                    this.cart = this.cart.filter(i => i.id !== id);
+                    if(this.cart.length === 0) {
+                        this.discountPercent = 0;
+                        this.couponSuccess = false;
+                        this.couponMessage = '';
+                    } else if(this.couponSuccess) this.applyCoupon();
+                },
+
+                applyCoupon() {
+                    const code = this.couponCode.toUpperCase().trim();
+                    let isValid = false; let percent = 0; let msg = '';
+
+                    if (code === 'WAGYU10') {
+                        if (this.cart.some(i => i.category === 'Wagyu Beef' || i.name.includes('Wagyu'))) { isValid = true; percent = 10; msg = 'Diskon Wagyu 10% Aktif!'; }
+                        else msg = 'Khusus produk Wagyu.';
+                    } else if (code === 'SALMON15') {
+                        if (this.cart.some(i => i.category === 'Salmon' || i.name.includes('Salmon'))) { isValid = true; percent = 15; msg = 'Diskon Salmon 15% Aktif!'; }
+                        else msg = 'Khusus produk Salmon.';
+                    } else if (code === 'MEATLOVER') {
+                        isValid = true; percent = 5; msg = 'Diskon Member 5% Aktif!';
+                    } else {
+                        msg = 'Kode tidak valid.';
+                    }
+
+                    if (isValid) {
+                        this.discountPercent = percent;
+                        this.couponMessage = msg;
+                        this.couponSuccess = true;
+                        this.activeCouponName = code;
+                    } else {
+                        this.discountPercent = 0;
+                        this.couponMessage = msg;
+                        this.couponSuccess = false;
+                        this.activeCouponName = '';
+                    }
+                },
+
+                checkoutWhatsApp() {
+                    if (!this.customerName || !this.customerPhone || !this.selectedPayment) {
+                        alert('Lengkapi data pembeli.'); return;
+                    }
+                    const uniqueId = `MM-${new Date().getSeconds()}${Math.floor(Math.random() * 1000)}`;
+                    const itemList = this.cart.map(i => `${i.name} x${i.quantity}`).join('%0a');
+                    const msg = `*ORDER MEATMASTER* %0aID: ${uniqueId}%0aNama: ${this.customerName}%0aHP: ${this.customerPhone}%0aBayar: ${this.selectedPayment}%0a%0a*PESANAN:*%0a${itemList}%0a%0a*TOTAL: ${this.formatRupiah(this.total)}*`;
+                    window.open(`https://wa.me/6281234567890?text=${msg}`, '_blank');
+                },
+
+                formatRupiah(num) {
+                    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(num);
+                }
+            }
+        }
+
+        // Timer Logic External
+        function timer() {
+            return {
+                time: { Jam: '00', Menit: '00', Detik: '00' },
+                endTime: new Date().getTime() + 7200000,
+                start() {
+                    setInterval(() => {
+                        const now = new Date().getTime();
+                        const dist = this.endTime - now;
+                        if (dist < 0) { this.endTime = new Date().getTime() + 7200000; return; }
+                        this.time.Jam = String(Math.floor((dist % 86400000) / 3600000)).padStart(2, '0');
+                        this.time.Menit = String(Math.floor((dist % 3600000) / 60000)).padStart(2, '0');
+                        this.time.Detik = String(Math.floor((dist % 60000) / 1000)).padStart(2, '0');
+                    }, 1000);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
